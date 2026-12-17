@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orden</title>
+<style>
+:root{--bg:#f7f4ef;--card:#fff;--fg:#17103d;--mut:#66626b;--line:#e4e0ea;--acc:#ada1e0;--lav:#e9e4f8;--mint:#6fc3a3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 Inter,system-ui,-apple-system,sans-serif}
+main{max-width:480px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 20px 120px}
+h1{font-size:1.75rem;margin:0;letter-spacing:-.02em}h2{font-size:1.05rem;margin:0 0 10px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.brand{display:flex;gap:8px;align-items:center;font-weight:700;font-size:1.15rem}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sub{color:var(--mut);margin:6px 0 18px}small,.m{color:var(--mut)}
+section{background:var(--card);border-radius:22px;padding:18px;margin:0 0 14px;box-shadow:0 8px 22px #3b2f5c12}
+.memo{background:var(--lav)}.week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:14px 6px;background:#fbf9f5}
+.week button{border:0;background:none;padding:0;margin:0;font-weight:400;color:var(--mut);font-size:.8rem}
+.week b{display:grid;place-items:center;width:36px;height:36px;margin:6px auto 0;border-radius:50%;font-size:1.05rem;font-weight:500}
+.week .sel{color:var(--fg);font-weight:700}.week .sel b{background:var(--acc);color:#fff}
+.week i{display:block;width:7px;height:7px;border-radius:4px;margin:3px auto 0}.week .has i{background:var(--mint)}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--mut);margin-top:10px}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%;margin-top:5px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+button{cursor:pointer;font-weight:600}.p{background:var(--acc);border-color:var(--acc);color:var(--fg);margin-top:14px}
+.row{display:flex;gap:8px;align-items:center}.row>button{width:auto}#team{flex:2}
+label.c{display:flex;gap:9px;align-items:flex-start;font-weight:500;color:var(--fg);font-size:.9rem;flex:1}label.c input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#6d5fc0}
+#grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+#grid button{aspect-ratio:1;padding:0;margin:0;position:relative;border-color:transparent;font-weight:500;border-radius:50%}
+#grid .sel{background:var(--acc);color:#fff}
+#grid .has::after{content:"";position:absolute;bottom:5px;left:calc(50% - 3px);width:6px;height:6px;border-radius:3px;background:var(--mint)}
+#prev,#next{width:42px;flex:none;margin:0}
+ul{padding:0;margin:0}li{list-style:none;display:flex;gap:12px;align-items:center}li>span.t{flex:1;min-width:0;overflow-wrap:anywhere}
+li strong{display:block}li small{display:block}
+.ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;flex:none}.ic.g{background:var(--mint)}
+#soon li+li{border-top:1px solid #cdc5e6;margin-top:12px;padding-top:12px}
+.badge{background:var(--acc);border-radius:20px;padding:5px 11px;font-size:.8rem;font-weight:600;color:var(--fg)}
+.link{border:0;background:none;width:auto;padding:12px 0 0;margin:0}
+.cards li{background:var(--card);border-radius:20px;padding:14px 16px;margin-bottom:10px;box-shadow:0 8px 22px #3b2f5c12}
+.cards li.done strong{text-decoration:line-through;color:var(--mut)}
+li button.o{width:30px;height:30px;border-radius:50%;border:2px solid var(--fg);padding:0;margin:0;flex:none}li button.o[aria-pressed=true]{background:var(--mint);border-color:var(--mint);color:#fff}
+li button.del{width:auto;margin:0;padding:6px 10px;font-size:.8rem}
+.fab{position:fixed;right:max(20px,calc(50% - 220px));bottom:92px;width:60px;height:60px;border-radius:50%;background:var(--acc);border:0;color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px #6d5fc055;margin:0;padding:0}.fab svg{width:28px;height:28px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-radius:26px 26px 0 0;display:flex;justify-content:space-around;padding:8px 12px max(8px,env(safe-area-inset-bottom));box-shadow:0 -6px 20px #3b2f5c12}
+nav button{width:110px;margin:0;border:0;color:var(--mut);font-size:.78rem;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px}nav button[aria-current=page]{color:var(--fg);font-weight:700}
+[hidden]{display:none!important}
+</style></head><body><svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/></symbol>
+<symbol id="sport" viewBox="0 0 24 24"><path d="M6 7v10M3 9v6M18 7v10M21 9v6M6 12h12"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zv14"/></symbol>
+<symbol id="cart" viewBox="0 0 24 24"><path d="M3 4h2l2 11h11l2-8H6M9 20h.01M17 20h.01"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M20 8a8 8 0 0 0-14-2M4 4v4h4M4 16a8 8 0 0 0 14 2M20 20v-4h-4"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="7"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="tick" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+</svg><main>
+<div class="top"><h1 id="hello">Bienvenue</h1><span class="brand">Orden <svg><use href="#ok"/></svg></span></div>
+<p class="sub">Restez organisé, sans rien oublier.<br><small id="mode"></small></p>
+<div id="err" role="alert" style="color:var(--err);font-weight:600;margin-top:8px"></div>
+
+<form id="login" hidden><section>
+  <h2>Créez votre compte</h2>
+  <label for="nom">Nom complet</label><input id="nom" required autocomplete="name">
+  <label for="tel">Numéro de téléphone</label><input id="tel" type="tel" required autocomplete="tel" placeholder="+225 07 00 00 00 00">
+  <label class="c"><input type="checkbox" id="consent" required>J'autorise Orden et son agent IA à m'envoyer des messages et à faire sonner mon téléphone par un appel pour mes rappels.</label>
+  <button class="p" id="send">Continuer</button>
+  <div id="otpBox" hidden><label for="otp">Code reçu par SMS</label><input id="otp" inputmode="numeric" autocomplete="one-time-code"><button type="button" id="verify" class="p">Vérifier mon numéro</button></div>
+</section></form>
+
+<div id="app" hidden>
+<div data-tab="home">
+<section class="memo"><h2>À ne pas oublier</h2><ul id="soon"></ul><button class="link" id="all">Voir tout ›</button></section>
+<section class="week" id="week"></section>
+<div class="top" style="margin:18px 0 10px"><h2 id="todayT" style="margin:0;font-size:1.3rem"></h2><small id="todayD"></small></div>
+<ul class="cards" id="today"></ul>
+<button class="fab" id="add" aria-label="Nouveau rappel"><svg><use href="#plus"/></svg></button>
+</div>
+<div data-tab="agenda" hidden>
+<section>
+  <select id="cal" aria-label="Calendrier affiché"></select>
+  <div class="row" style="margin-top:12px"><button id="prev" aria-label="Mois précédent">‹</button><h2 id="month" style="flex:1;text-align:center;margin:0;text-transform:capitalize"></h2><button id="next" aria-label="Mois suivant">›</button></div>
+  <div id="grid" style="margin-top:10px"></div>
+</section>
+<h2 id="dayT"></h2><ul class="cards" id="list"></ul>
+</div>
+<form id="f" data-tab="new" hidden><section>
+  <h2>Nouveau rappel</h2><small id="calName"></small>
+  <label for="title">Évènement ou activité</label><input id="title" required maxlength="120">
+  <label for="when">Date et heure</label><input id="when" type="datetime-local" required>
+  <label for="before">Me prévenir</label>
+  <select id="before">
+    <option value="0">À l'heure prévue</option><option value="10">10 minutes avant</option>
+    <option value="30" selected>30 minutes avant</option><option value="60">1 heure avant</option>
+    <option value="1440">1 jour avant</option>
+  </select>
+  <div class="row" style="margin-top:12px"><label class="c"><input type="checkbox" id="sms" checked>Message</label><label class="c"><input type="checkbox" id="call" checked>Appel de l'agent IA</label></div>
+  <button class="p">Enregistrer le rappel</button>
+</section></form>
+<div data-tab="me" hidden><section>
+  <h2>Équipes</h2><small>Créez une équipe, ou rejoignez-en une avec son code.</small>
+  <label for="team">Nom de l'équipe ou code d'invitation</label><input id="team">
+  <div class="row"><button id="mk">Créer</button><button id="join">Rejoindre</button></div>
+  <ul id="teamList"></ul>
+</section></div>
+<div data-tab="me" hidden><section>
+  <h2>Mon profil</h2><div id="who"></div>
+  <label class="c" style="margin-top:14px"><input type="checkbox" id="allow">Autoriser les appels et les messages de rappel</label>
+  <p><small>L'appel fait sonner tout téléphone, avec sa propre sonnerie. En mode silencieux ou « Ne pas déranger », ajoutez le numéro de l'application à vos favoris et autorisez les favoris à sonner.</small></p>
+  <button id="out" type="button">Changer de numéro</button>
+</section></div>
+<nav><button data-go="home" aria-current="page"><svg><use href="#home"/></svg>Accueil</button><button data-go="agenda"><svg><use href="#cal"/></svg>Calendrier</button><button data-go="me"><svg><use href="#gear"/></svg>Paramètres</button></nav>
+</div>
+</main>
+<script type="module">
+// Clé publiable (publique). La version connectée s'active dès que la connexion par téléphone est configurée.
+const SUPABASE_URL = "https://yivkivwyoybitdgrcqjk.supabase.co", SUPABASE_KEY = "sb_publishable_AL5ga1f-HZABOIeAgoUi4g_X7K7K-BZ";
+
+const $ = id => document.getElementById(id);
+let live = false;
+let sb, uid = "moi", teams = [], events = [], view = new Date(), day = new Date();
+const mem = { teams: [], events: [], user: null };
+const load = () => { try { Object.assign(mem, JSON.parse(localStorage.rappel)); } catch {} };
+const save = () => { try { localStorage.rappel = JSON.stringify(mem); } catch {} };
+const ok = ({ data, error }) => { if (error) throw error; return data; };
+const guard = fn => async e => { e?.preventDefault(); $("err").textContent = ""; try { await fn(); } catch (x) { $("err").textContent = x.message; $("err").scrollIntoView(); } };
+
+async function refresh() {
+  if (live) {
+    teams = ok(await sb.from("teams").select());
+    events = ok(await sb.from("events").select().order("starts_at"));
+  } else { teams = mem.teams; events = mem.events; }
+  const cur = $("cal").value;
+  $("cal").replaceChildren(new Option("Personnel", ""), ...teams.map(t => new Option("Équipe : " + t.name, t.id)));
+  $("cal").value = teams.some(t => t.id === cur) ? cur : "";
+  draw();
+}
+function draw() {
+  const cal = $("cal").value, t = teams.find(t => t.id === cal);
+  $("calName").textContent = "Calendrier : " + (t ? "équipe " + t.name : "personnel");
+  $("teamList").replaceChildren(...teams.map(t => {
+    const li = document.createElement("li");
+    li.textContent = t.name + (t.invite_code ? " · code " + t.invite_code : "");
+    return li;
+  }));
+  const mine = events.filter(e => (e.team_id || "") === cal).sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  const y = view.getFullYear(), m = view.getMonth();
+  $("month").textContent = view.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const cells = [..."LMMJVSD"].map(d => Object.assign(document.createElement("small"), { textContent: d }));
+  for (let i = (new Date(y, m, 1).getDay() + 6) % 7; i > 0; i--) cells.push(document.createElement("span"));
+  for (let d = 1; d <= new Date(y, m + 1, 0).getDate(); d++) {
+    const date = new Date(y, m, d), b = document.createElement("button");
+    b.textContent = d;
+    if (date.toDateString() === day.toDateString()) b.classList.add("sel");
+    if (mine.some(e => new Date(e.starts_at).toDateString() === date.toDateString())) b.classList.add("has");
+    b.onclick = () => {
+      day = date;
+      const p = n => String(n).padStart(2, "0");
+      $("when").value = `${y}-${p(m + 1)}-${p(d)}T09:00`;
+      draw();
+    };
+    cells.push(b);
+  }
+  $("grid").replaceChildren(...cells);
+  $("dayT").textContent = day.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  const onDay = list => list.filter(e => new Date(e.starts_at).toDateString() === day.toDateString());
+  const fill = (id, items, empty) => $(id).replaceChildren(...(items.length ? items : [el("li", "m", empty)]));
+  fill("list", onDay(mine).map(e => item(e, true)), "Rien de prévu.");
+
+  const all = [...events].sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+  const now = new Date();
+  fill("soon", all.filter(e => !e.done && new Date(e.starts_at) > now).slice(0, 2).map((e, i) => {
+    const d = new Date(e.starts_at), li = row(e, d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " • " + hour(d));
+    if (d.toDateString() === now.toDateString()) li.append(el("span", "badge", "Aujourd'hui"));
+    return li;
+  }), "Aucun rappel à venir.");
+
+  const monday = new Date(day.getFullYear(), day.getMonth(), day.getDate() - (day.getDay() + 6) % 7);
+  $("week").replaceChildren(...["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map((n, i) => {
+    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    const b = el("button", "", n);
+    b.append(el("b", "", d.getDate()), el("i"));
+    if (d.toDateString() === day.toDateString()) b.classList.add("sel");
+    if (all.some(e => new Date(e.starts_at).toDateString() === d.toDateString())) b.classList.add("has");
+    b.onclick = () => { day = d; view = new Date(d); draw(); };
+    return b;
+  }));
+  const isToday = day.toDateString() === now.toDateString();
+  $("todayT").textContent = isToday ? "Aujourd'hui" : day.toLocaleDateString("fr-FR", { weekday: "long" }).replace(/^./, c => c.toUpperCase());
+  $("todayD").textContent = day.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long" });
+  fill("today", onDay(all).map(e => item(e, false)), "Rien de prévu ce jour.");
+}
+
+function el(tag, cls = "", text = "") {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  n.textContent = text;
+  return n;
+}
+const hour = d => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", "h");
+const kinds = [[/sport|gym|foot|entra[iî]n/i, "sport"], [/lire|lecture|livre|cours\b|r[ée]vis/i, "book"], [/courses|achat|march[ée]/i, "cart"], [/renouvel|abonnement|loyer|facture/i, "sync"]];
+function row(e, detail) {
+  const li = el("li"), icon = (kinds.find(k => k[0].test(e.title)) || [0, "cal"])[1];
+  const ic = el("span", "ic" + (icon === "cal" || icon === "book" ? " g" : ""));
+  ic.innerHTML = `<svg><use href="#${icon}"/></svg>`;
+  const t = el("span", "t");
+  t.append(el("strong", "", e.title), el("small", "", detail));
+  li.append(ic, t);
+  return li;
+}
+function item(e, removable) {
+  const d = new Date(e.starts_at), mine = !live || e.owner_id === uid;
+  const li = row(e, hour(d) + (removable ? " · " + [e.by_sms && "message", e.by_call && "appel"].filter(Boolean).join(" + ") : ""));
+  if (e.done) li.classList.add("done");
+  const change = async patch => {
+    if (live) ok(patch ? await sb.from("events").update(patch).eq("id", e.id) : await sb.from("events").delete().eq("id", e.id));
+    else {
+      if (patch) Object.assign(mem.events.find(o => o.id === e.id), patch);
+      else mem.events = mem.events.filter(o => o.id !== e.id);
+      save();
+    }
+    await refresh();
+  };
+  if (mine && removable) {
+    const x = el("button", "del", "Supprimer");
+    x.onclick = guard(() => change(null));
+    li.append(x);
+  } else if (mine) {
+    const o = el("button", "o");
+    o.setAttribute("aria-label", "Marquer « " + e.title + " » comme fait");
+    o.setAttribute("aria-pressed", !!e.done);
+    if (e.done) o.innerHTML = '<svg><use href="#tick"/></svg>';
+    o.onclick = guard(() => change({ done: !e.done }));
+    li.append(o);
+  }
+  return li;
+}
+
+$("cal").onchange = draw;
+$("prev").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); draw(); };
+$("next").onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); draw(); };
+$("f").onsubmit = guard(async () => {
+  const at = new Date($("when").value);
+  if (at <= new Date()) throw new Error("Choisissez une date à venir.");
+  if (!$("sms").checked && !$("call").checked) throw new Error("Choisissez message ou appel.");
+  const e = { title: $("title").value.trim(), starts_at: at.toISOString(), remind_minutes: +$("before").value,
+    by_sms: $("sms").checked, by_call: $("call").checked, team_id: $("cal").value || null };
+  if (!e.title) throw new Error("Donnez un titre.");
+  if (live) ok(await sb.from("events").insert(e));
+  else { mem.events.push({ ...e, id: String(Date.now()) }); save(); }
+  day = at; view = new Date(at); $("title").value = "";
+  await refresh(); go("home");
+});
+for (const [btn, rpc, arg] of [["mk", "create_team", "team_name"], ["join", "join_team", "code"]]) {
+  $(btn).onclick = guard(async () => {
+    const v = $("team").value.trim(); if (!v) return;
+    if (live) ok(await sb.rpc(rpc, { [arg]: v }));
+    else if (btn === "mk") { mem.teams.push({ id: "t" + Date.now(), name: v }); save(); }
+    else throw new Error("Rejoindre une équipe nécessite la version connectée.");
+    $("team").value = ""; await refresh();
+  });
+}
+
+function go(tab) {
+  $("err").textContent = "";
+  document.querySelectorAll("[data-tab]").forEach(n => n.hidden = n.dataset.tab !== tab);
+  document.querySelectorAll("[data-go]").forEach(n => n.toggleAttribute("aria-current", false));
+  document.querySelector(`[data-go="${tab}"]`)?.setAttribute("aria-current", "page");
+  scrollTo(0, 0);
+}
+document.querySelectorAll("[data-go]").forEach(n => n.onclick = () => go(n.dataset.go));
+
+$("add").onclick = () => {
+  const p = n => String(n).padStart(2, "0");
+  $("when").value = `${day.getFullYear()}-${p(day.getMonth() + 1)}-${p(day.getDate())}T18:00`;
+  go("new");
+};
+$("all").onclick = () => go("agenda");
+
+async function start(user) {
+  $("hello").textContent = "Bonjour, " + (user.name.split(" ")[0] || "vous");
+  $("login").hidden = true; $("app").hidden = false;
+  $("who").textContent = `${user.name} · ${user.phone}`;
+  $("allow").checked = user.consent;
+  await refresh();
+}
+const phone = () => {
+  const v = $("tel").value.replace(/[\s.()-]/g, "");
+  if (!/^\+[1-9]\d{7,14}$/.test(v)) throw new Error("Numéro au format international, par exemple +225 07 00 00 00 00.");
+  return v;
+};
+guard(async () => {
+  try {
+    const r = await fetch(SUPABASE_URL + "/auth/v1/settings", { headers: { apikey: SUPABASE_KEY }, signal: AbortSignal.timeout(5000) });
+    live = !!(await r.json()).external?.phone;
+  } catch {}
+  if (!live) {
+    $("mode").textContent = "Démonstration : aucun SMS ni appel n'est envoyé, numéro non vérifié";
+    load();
+    $("login").onsubmit = guard(async () => {
+      mem.user = { name: $("nom").value.trim(), phone: phone(), consent: true };
+      if (!mem.events.length) {
+        mem.events = [["Séance de sport", 0, 18], ["Lire 20 pages", 0, 20], ["Faire les courses", 0, 21], ["Rendez-vous chez le dentiste", 1, 10], ["Renouveler l'abonnement", 3, 9]]
+          .map(([title, add, h], i) => { const d = new Date(); d.setDate(d.getDate() + add); d.setHours(h, 0, 0, 0);
+            return { id: "ex" + i, title, starts_at: d.toISOString(), by_sms: true, by_call: true, team_id: null }; });
+      }
+      save(); await start(mem.user);
+    });
+    $("allow").onchange = () => { mem.user.consent = $("allow").checked; save(); };
+    $("out").onclick = () => { $("app").hidden = true; $("login").hidden = false; go("home"); };
+    if (mem.user) await start(mem.user); else $("login").hidden = false;
+    return;
+  }
+  const { createClient } = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+  const enter = async u => {
+    uid = u.id;
+    const p = ok(await sb.from("profiles").select().eq("id", uid).maybeSingle());
+    await start({ name: p?.full_name ?? "", phone: "+" + u.phone.replace("+", ""), consent: !!p?.consent_at });
+  };
+  $("login").onsubmit = guard(async () => { ok(await sb.auth.signInWithOtp({ phone: phone() })); $("otpBox").hidden = false; });
+  $("verify").onclick = guard(async () => {
+    if (!$("consent").checked || !$("nom").value.trim()) throw new Error("Nom et autorisation requis.");
+    const d = ok(await sb.auth.verifyOtp({ phone: phone(), token: $("otp").value.trim(), type: "sms" }));
+    ok(await sb.from("profiles").upsert({ id: d.user.id, full_name: $("nom").value.trim(), consent_at: new Date().toISOString() }));
+    await enter(d.user);
+  });
+  $("allow").onchange = guard(async () => {
+    ok(await sb.from("profiles").upsert({ id: uid, consent_at: $("allow").checked ? new Date().toISOString() : null }));
+  });
+  $("out").onclick = guard(async () => { ok(await sb.auth.signOut()); location.reload(); });
+  const { data } = await sb.auth.getSession();
+  if (data.session) await enter(data.session.user); else $("login").hidden = false;
+})();
+</script></body></html>
